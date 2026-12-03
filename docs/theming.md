@@ -273,7 +273,7 @@ Defaults shown are the Tufte look. `auto` = inherit. Paths are what you write in
 | role | default | applied to |
 |---|---|---|
 | `chapter-label` | sans · 10pt · normal · `case: "smallcaps"` | "Chapter 3" / "Appendix B" line above an opener title (the number is not cased) |
-| `section-number` | sans · 8pt · `luma(120)` · `gap: 0.3em` | the "3.2" above a level-2 heading, and above level-3 headings with `number-levels: (2, 3)` on `book()`; `gap` is the exact distance from the number to the title (em = the heading's size) |
+| `section-number` | sans · 8pt · upright · `luma(120)` · `gap: 0.3em` | the "3.2" above a level-2 heading, and above level-3 headings with `number-levels: (2, 3)` on `book()`; `gap` is the exact distance from the number to the title (em = the heading's size) |
 | `opener` | `drop: 2.5em` | space below a chapter title before the text starts |
 | `part-label` | serif · 16pt | "Part II" on a divider page |
 | `part-title` | serif · 24pt | the part's title |

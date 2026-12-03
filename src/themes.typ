@@ -73,7 +73,8 @@
   ),
   // ── chapter openers / part dividers (chapter.typ) ──
   chapter-label: r(font: "sans", size: 10pt, style: "normal", case: "smallcaps"),
-  section-number: r(font: "sans", size: 8pt, fill: luma(120), gap: 0.3em),
+  // the number sits inside an italic heading, so it has to say upright itself
+  section-number: r(font: "sans", size: 8pt, style: "normal", fill: luma(120), gap: 0.3em),
   opener: (drop: 2.5em),
   part-label: r(font: "serif", size: 16pt),
   part-title: r(font: "serif", size: 24pt),
