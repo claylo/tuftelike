@@ -52,8 +52,18 @@
   state("tuftelike").update((media: media, paper: paper, theme: theme,
     labels: labels, parts: parts, target: tg.name, binding: tg.binding))
 
-  // front matter sequence (print-proven order)
-  if epigraphs != none { frontmatter-page(paper, media, epigraph-page(theme, epigraphs)) }
+  // front matter sequence (print-proven order). In print the title,
+  // contents, and dedication each open on a recto, with the copyright page
+  // on the back of the title — so an epigraph goes on the verso FACING the
+  // title, behind a blank first leaf (the first printing's arrangement).
+  // Front pages carry no page numbering, so the blanks stay bare (see
+  // runners.typ folio()).
+  let recto() = if media == "print" { pagebreak(to: "odd", weak: true) }
+  if epigraphs != none {
+    if media == "print" { frontmatter-page(paper, media, []) }
+    frontmatter-page(paper, media, epigraph-page(theme, epigraphs))
+  }
+  recto()
   frontmatter-page(paper, media, title-page(theme, title: title, subtitle: subtitle,
     authors: authors, release: release, publisher: publisher))
   // skip the copyright page entirely when there is nothing to put on it
@@ -61,8 +71,12 @@
   if copyright != (:) or publisher != none {
     frontmatter-page(paper, media, copyright-page(theme, copyright: copyright, publisher: publisher))
   }
+  recto()
   frontmatter-page(paper, media, toc(theme, labels, parts: parts))
-  if dedication != none { frontmatter-page(paper, media, dedication-page(theme, dedication)) }
+  if dedication != none {
+    recto()
+    frontmatter-page(paper, media, dedication-page(theme, dedication))
+  }
   for (name, body) in front.pairs() {
     frontmatter-page(paper, media, { heading(numbering: none, level: 1, upper(name.first()) + name.slice(1)); body })
   }

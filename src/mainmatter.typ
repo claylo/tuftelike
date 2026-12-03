@@ -1,5 +1,5 @@
 #import "markdown.typ": md
-#import "breaks.typ": chapter-break
+#import "breaks.typ": chapter-break, recto-break
 #import "geometry.typ": current-media
 
 // Marks the front/main boundary for folio logic; starts heading numbering.
@@ -14,7 +14,7 @@
   // print: force a recto BEFORE the marker + page-counter reset, so
   // displayed page 1 lands on a physical odd page — keeping displayed
   // parity aligned with the physical recto/verso geometry forever after
-  let go(m) = if m == "print" { pagebreak(to: "odd", weak: true) }
+  let go(m) = if m == "print" { recto-break() }
   if media == auto { context go(current-media()) } else { go(media) }
   [#metadata(none) <chapters-begin-here>]
   counter(heading).update(0)

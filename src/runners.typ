@@ -1,13 +1,27 @@
 #import "utils.typ": plain-text
 #import "themes.typ": styled
+#import "breaks.typ": is-filler-page
 
 // Running heads: verso "N   CHAPTER", recto "SECTION   N", set flush with
 // the page's OUTER edge (the folio extends into the note column via
 // negative padding — the header box itself only spans the text column).
-// Skipped on pages carrying <divider-page> or <no-folio> metadata, before
-// <chapters-begin-here>, on chapter-opener pages (a level-1 heading on the
-// page), and — in print — on the page immediately before an opener (the
-// blank verso inserted by recto chapter starts).
+//
+// A page gets NO running head when it is:
+// - a blank filler left by a recto-forcing break (is-filler-page);
+// - a chapter opener, numbered or not (a level-1 heading on the page);
+// - tagged <divider-page> or <no-folio>;
+// - before <chapters-begin-here>, unless the page has a numbering set.
+//
+// That last case is how front sections get folios: the class leaves page
+// numbering unset, so title/copyright/contents pages stay bare, and a book
+// that wants numbered front sections opts in with
+//     #set page(numbering: "i", footer: none)
+// before them and `#set page(numbering: "1", footer: none)` before
+// `#show: begin-chapters`. The folio prints in the page's own numbering.
+//
+// Every other page carries one — including the last page of a chapter
+// when it faces the next opener.
+//
 // Cost note: the before(here()) heading queries rescan all headings so far
 // on every page — measured ~O(n²): +0.3s at 300pp, +1.3s at 600pp on a
 // bare doc. Acceptable for the supported page-count ranges; revisit with
@@ -16,18 +30,15 @@
   let pg = here().page()
   if query(<chapters-begin-here>).len() == 0 { return }
   let begin = query(<chapters-begin-here>).first().location().page()
-  if pg < begin { return }
+  let numbering = here().page-numbering()
+  if pg < begin and numbering == none { return }
+  if is-filler-page(pg) { return }
   let markers = query(selector(<divider-page>).or(selector(<no-folio>)))
   if markers.any(m => m.location().page() == pg) { return }
   let h1-pages = query(heading.where(level: 1)).map(h => h.location().page())
   if h1-pages.contains(pg) { return }
-  // print: suppress the page immediately before a chapter opener. This
-  // silences the blank filler versos from recto starts AND any content
-  // page facing an opener — deliberately matching the print-proven
-  // prototype (tag-the-filler alternatives are bistable; see mainmatter).
-  if media == "print" and h1-pages.contains(pg + 1) { return }
   let shorten(t) = alt-runners.at(t, default: t)
-  let numtxt = counter(page).display("1")
+  let numtxt = counter(page).display(if numbering == none { "1" } else { numbering })
   let style(body) = styled(theme, "folio", body)
   let before(lvl) = {
     let hs = query(heading.where(level: lvl).before(here()))

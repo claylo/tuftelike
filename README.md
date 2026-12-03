@@ -215,6 +215,36 @@ typst compile --input media=print main.typ    # still works (alias for the built
 Inside a class media is ambient: `#show: begin-chapters` takes no argument, and
 `chapters()` / `appendices()` have no `media:` param.
 
+## Running heads and blank pages
+
+In print, the title page, contents, dedication, and every chapter open on a
+recto, so the build inserts blank versos where it needs them. A page gets no
+running head or folio when it is one of those blanks, a chapter opener, a part
+divider, or a display page before chapter 1. Every other page gets one,
+including the last page of a chapter that faces the next opener.
+
+Blank pages are detected, not guessed: `chapter-break("odd")` brackets its page
+break with markers, and `folio()` reads them. Use `chapter-break` rather than a
+bare `pagebreak(to: "odd")` if you force a recto yourself, or the blank it
+leaves will carry a running head.
+
+Sections you render yourself before chapter 1 (an introduction or preface with
+margin notes, say) get folios only if their pages have a numbering:
+
+```typ
+#show: book.with(/* … */)
+
+#set page(numbering: "i", footer: none)
+#chapter-break("odd")
+#md(reader("content/preface.md"), reader: reader, content-root: "content")
+
+#set page(numbering: "1", footer: none)
+#show: begin-chapters
+```
+
+The folio prints in that numbering, and the contents page lists those sections
+the same way.
+
 ## Cover
 
 `cover()` is a separate compile target (not part of `book()`) that renders a
@@ -245,6 +275,11 @@ Build it: `just cover` → `out/cover.pdf`. Full example: `examples/cover/`.
 | `lulu-standard-bw` | 0.0572mm |
 | `kdp-white` | 0.0572mm (0.002252in/page) |
 | `kdp-cream` | 0.0635mm (0.0025in/page) |
+
+Spine text is inset from both ends by the paper's bleed plus safety margin.
+It reads bottom-to-top by default; pass `spine: (…, reads: "down")` for
+top-to-bottom, the US and UK convention, where the spine is upright when the
+book lies face up.
 
 The spine panel is hidden automatically under 80 pages (printer minimum).
 These mm/page constants are back-derived approximations — **proof the

@@ -101,10 +101,23 @@
       //    clipped almost entirely off-canvas. reflow: true sizes the
       //    container from the actual (rotated) footprint, which both
       //    directions need regardless of which way they rotate.
-      align(center, rotate(-90deg, reflow: true, box(width: cs.height)[
-        #align(horizon, styled(theme, "cover.spine",
-          [#spine.at("author", default: none) #h(1fr) #upper(spine.at("title", default: ""))]))
-      ]))
+      //
+      // spine.reads picks the direction: "up" (the default above — bottom-
+      // to-top, the continental European convention) or "down" (top-to-
+      // bottom, the US/UK convention: the spine reads upright when the
+      // book lies face up). Either way the author leads and the title
+      // follows in reading order.
+      //
+      // The line is inset by bleed + safety at both ends so type never
+      // runs into the trim.
+      let reads = spine.at("reads", default: "up")
+      assert(reads in ("up", "down"), message: "cover(): spine.reads must be \"up\" or \"down\", got " + repr(reads))
+      let end-inset = paper.bleed + paper.safety
+      align(center, rotate(if reads == "up" { -90deg } else { 90deg }, reflow: true,
+        box(width: cs.height, inset: (x: end-inset))[
+          #align(horizon, styled(theme, "cover.spine",
+            [#spine.at("author", default: none) #h(1fr) #upper(spine.at("title", default: ""))]))
+        ]))
     },
     // FRONT (right panel)
     block(width: 100%, height: 100%, inset: paper.bleed + paper.safety + 6mm)[
