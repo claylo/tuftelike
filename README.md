@@ -446,8 +446,20 @@ matching keyword wins.
 
 `icon-levels` picks the heading levels that take part. The default is `(3,)`:
 subsections only. Add `2` to put icons on numbered sections too, where the
-icon sits beside the title and the section number stays above it. The column
-width and gap are the `heading.h2-icon` and `heading.h3-icon` theme roles.
+icon sits beside the title and the section number stays above it. Icon size,
+column width, and gap are the `heading.h2-icon` and `heading.h3-icon` theme
+roles. An icon never changes a heading's height.
+
+### Section numbers
+
+Level-2 headings print their number ("3.2") in small gray type above the
+title. `number-levels: (2, 3)` on `book()` does the same for level-3 headings
+("3.2.1"); `number-levels: ()` turns the numbers off. The contents page and
+cross-references are unaffected either way.
+
+The distance from number to title is `section-number.gap`, and the space
+around the whole heading is `heading.h2.above` / `.below` (and `h3`, `h4`).
+The defaults reproduce the prototype's first printing.
 
 ## Cookbook: 6×9 print checklist
 

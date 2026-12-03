@@ -34,6 +34,11 @@
   set list(body-indent: theme.list.body-indent, spacing: theme.list.spacing)
   set enum(body-indent: theme.list.body-indent, spacing: theme.list.spacing)
   show list: set par(justify: false)
+  // Typst shrinks raw text to 0.8em on its own, and em sizes compound: the
+  // raw role's 0.8em on top of that came out at 0.64em (7pt in 11pt body).
+  // Cancel the built-in first, so the role's size is relative to the
+  // surrounding text and its default lands on the prototype's 8.8pt.
+  show raw: set text(size: 1.25em)   // lint-ok: inverse of Typst's built-in 0.8em raw scale, not a typographic choice
   show raw: set text(..role-args(theme, "raw"))
   // level 1 needs an explicit size: a show-heading text override suppresses
   // Typst's built-in heading scaling (measured h1 at 9.92pt without this —

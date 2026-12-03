@@ -11,7 +11,9 @@
 #import "themes.typ": role, role-args, styled, cased, with-theme
 #import "labels.typ": current-labels
 
-#let chapter-heading-rules(theme, labels, note-ext, icons: (:), icon-levels: (3,), doc) = {
+#let chapter-heading-rules(theme, labels, note-ext, icons: (:), icon-levels: (3,), number-levels: (2,), doc) = {
+  assert(number-levels.all(l => l in (2, 3)),
+    message: "number-levels: only heading levels 2 and 3 print a section number, got " + repr(number-levels))
   assert(icon-levels.all(l => l in (2, 3)),
     message: "icon-levels: only heading levels 2 and 3 take icons, got " + repr(icon-levels))
   let icon-for(level, body) = {
@@ -44,44 +46,40 @@
     #styled(theme, "heading.h1", it.body)
     #v(role(theme, "opener").drop)
   ]
-  show heading.where(level: 2): it => {
-    let icon = icon-for(2, it.body)
+  // A section (level 2) or subsection (level 3) heading: optional section
+  // number, a fixed gap, then the title; an optional icon in a column to
+  // the left. number-levels says which of the two levels print their
+  // number: (2,) by default, (2, 3) to number subsections too.
+  //
+  // The number and the title are separate blocks with no spacing of their
+  // own, so the gap between them is exactly section-number.gap — the plain
+  // layout and the icon grid (whose row gutter is the same gap) put number
+  // and title in the same vertical positions. Space above and below the
+  // whole heading is heading.hN.above / .below, applied to this outer block
+  // by base-style. sticky keeps the heading with the text that follows it.
+  let tight(body) = block(above: 0pt, below: 0pt, body)   // lint-ok: zero spacing is structure; the gap key carries the rhythm
+  let section-heading(level, it, title-role, icon-role) = block(width: 100% + note-ext, sticky: true, {
+    let number = if it.numbering != none and level in number-levels {
+      styled(theme, "section-number", counter(heading).display(it.numbering))
+    }
+    let title = cased(role(theme, title-role), it.body)
+    let gap = role(theme, "section-number").gap
+    let icon = icon-for(level, it.body)
     if icon == none {
-      block(width: 100% + note-ext)[
-        #if it.numbering != none {
-          styled(theme, "section-number", counter(heading).display(it.numbering))
-          linebreak()
-        }
-        #cased(role(theme, "heading.h2"), it.body)
-      ]
+      if number != none { tight(number); v(gap) }
+      tight(title)
     } else {
       // Two rows so the icon lines up with the FIRST line of the title,
-      // however long the title runs: section number over the title in the
-      // right column, icon beside the title in the left. row-gutter is the
-      // paragraph leading, which is the gap the plain layout above gets
-      // from its linebreak, so number and title keep the vertical positions
-      // they have without an icon (measured: identical).
-      let ic = role(theme, "heading.h2-icon")
-      let number = if it.numbering != none {
-        ([], styled(theme, "section-number", counter(heading).display(it.numbering)))
-      } else { () }
-      block(width: 100% + note-ext, context grid(
-        columns: (ic.width, auto), column-gutter: ic.gutter, row-gutter: par.leading,
-        ..number,
-        icon-cell(ic, icon), cased(role(theme, "heading.h2"), it.body)))
+      // however long the title runs: number over title in the right
+      // column, icon beside the title in the left.
+      let ic = role(theme, icon-role)
+      grid(columns: (ic.width, auto), column-gutter: ic.gutter, row-gutter: gap,
+        ..if number != none { ([], number) },
+        icon-cell(ic, icon), title)
     }
-  }
-  // block wrapper: a show rule that returns bare inline content drops the
-  // heading's own block, and the heading runs into the next paragraph
-  // (fixed 2026-08-17 — it had been doing that in every book-class h3)
-  show heading.where(level: 3): it => block(width: 100% + note-ext, {
-    let icon = icon-for(3, it.body)
-    if icon != none {
-      let ic = role(theme, "heading.h3-icon")
-      grid(columns: (ic.width, auto), gutter: ic.gutter,
-        icon-cell(ic, icon), cased(role(theme, "heading.h3"), it.body))
-    } else { cased(role(theme, "heading.h3"), it.body) }
   })
+  show heading.where(level: 2): it => section-heading(2, it, "heading.h2", "heading.h2-icon")
+  show heading.where(level: 3): it => section-heading(3, it, "heading.h3", "heading.h3-icon")
   doc
 }
 

@@ -53,12 +53,16 @@
   raw: r(font: "mono", size: 0.8em),
   list: (spacing: 1.2em, body-indent: 1em),
   // case: none | "upper" | "smallcaps" transforms the rendered heading only —
-  // TOC entries and PDF bookmarks keep the original text
+  // TOC entries and PDF bookmarks keep the original text.
+  // above/below: space around the whole heading, em = the heading size
+  // (auto = Typst's own). h2–h4 are calibrated to the prototype's first
+  // printing, baseline to baseline within 0.1pt; two headings in a row get
+  // the larger of below/above, not the sum.
   heading: (
     h1: r(font: "serif", size: 20pt, weight: "regular", style: "italic", above: auto, below: auto, case: none),
-    h2: r(font: "serif", size: 18pt, weight: "regular", style: "italic", above: auto, below: auto, case: none),
-    h3: r(font: "serif", size: 16pt, weight: "regular", style: "italic", above: auto, below: auto, case: none),
-    h4: r(font: "serif", size: 14pt, weight: "regular", style: "italic", above: auto, below: auto, case: none),
+    h2: r(font: "serif", size: 18pt, weight: "regular", style: "italic", above: 1.97em, below: 1.18em, case: none),
+    h3: r(font: "serif", size: 16pt, weight: "regular", style: "italic", above: 1.7em, below: 0.99em, case: none),
+    h4: r(font: "serif", size: 14pt, weight: "regular", style: "italic", above: 2.62em, below: 1.3em, case: none),
     h5: r(font: "serif", size: 12pt, weight: "regular", style: "italic", above: auto, below: auto, case: none),
     // chapter.typ keyword→icon grid: icon height, its column width, and the
     // gap to the heading. em is the HEADING size, so both defaults come to
@@ -69,7 +73,7 @@
   ),
   // ── chapter openers / part dividers (chapter.typ) ──
   chapter-label: r(font: "sans", size: 10pt, style: "normal", case: "smallcaps"),
-  section-number: r(font: "sans", size: 8pt, fill: luma(120)),
+  section-number: r(font: "sans", size: 8pt, fill: luma(120), gap: 0.3em),
   opener: (drop: 2.5em),
   part-label: r(font: "serif", size: 16pt),
   part-title: r(font: "serif", size: 24pt),

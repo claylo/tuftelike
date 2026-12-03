@@ -17,6 +17,7 @@
   front: (:),                  // (introduction: content, preface: content, acknowledgments: content)
   parts: (), alt-runners: (:),
   icons: (:), icon-levels: (3,),   // keyword→icon map, and the heading levels (2, 3) that use it
+  number-levels: (2,),             // heading levels (2, 3) that print their section number
   theme: (:), presets: (:), theme-preset: auto, labels: (:), bib: none, bib-visible: true,
   footnotes-as-sidenotes: auto,   // auto: sidenotes unless the paper has no note column
   doc,
@@ -46,7 +47,7 @@
     fill: if media == "screen" { theme.screen-bg } else { none },
     header: folio(theme, note-ext: note-ext, media: media, alt-runners: alt-runners), header-ascent: 30%)
   show: base-style.with(theme, labels, note-ext, media: media)
-  show: chapter-heading-rules.with(theme, labels, note-ext, icons: icons, icon-levels: icon-levels)
+  show: chapter-heading-rules.with(theme, labels, note-ext, icons: icons, icon-levels: icon-levels, number-levels: number-levels)
   // MUST precede all content: ordering-sensitive (spike finding c)
   show: d => if fas { footnote-transform(theme, d) } else { d }
   // helpers read this via current-theme()/current-labels()/current-target() — never thread it

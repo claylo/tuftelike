@@ -254,9 +254,9 @@ Defaults shown are the Tufte look. `auto` = inherit. Paths are what you write in
 | `body` | serif · 11pt · regular · normal · 0em · `luma(30)` · `leading: 0.8em` · `spacing: 1.4em` · `first-line-indent: 0em` · `hyphenate: auto` | document text; `leading`/`spacing`/`first-line-indent` feed `set par` (indent applies to every paragraph, first-after-heading included); `hyphenate` feeds `set text` (`auto` = only when justified; `true` = ragged with hyphens, Tufte's own practice); `fill` also strokes table rules |
 | `note` | sans · 9pt · `leading: 0.5em` · `hyphenate: auto` | sidenotes, marginnotes, sidecites, markdown footnotes/`<note>` — set `hyphenate: true` for narrow note columns |
 | `folio` | serif · 8pt · regular · normal · tracking 0.12em | running heads (book) |
-| `raw` | mono · 0.8em | inline and block code (`show raw`) |
+| `raw` | mono · 0.8em | inline and block code (`show raw`). The size is relative to the surrounding text: Typst's own 0.8em raw scale is cancelled first, so 0.8em means 8.8pt in 11pt body |
 | `list` | `spacing: 1.2em`, `body-indent: 1em` | lists and enums (not a text role — spacing only) |
-| `heading.h1`…`h5` | serif · 20/18/16/14/12pt · regular · italic · `above: auto` · `below: auto` · `case: none` | heading text via show-set; `above`/`below` replace Typst's heading spacing only when set; `case` (`"upper"`/`"smallcaps"`) transforms the rendered heading only — TOC and bookmarks keep the original |
+| `heading.h1`…`h5` | serif · 20/18/16/14/12pt · regular · italic · `case: none` · `above` / `below`: h2 1.97em / 1.18em, h3 1.7em / 0.99em, h4 2.62em / 1.3em, h1 and h5 `auto` | heading text via show-set; `above`/`below` are the space around the whole heading (em = the heading's size), calibrated for h2–h4 to the prototype's first printing; `auto` leaves Typst's own heading spacing alone. Two headings in a row are separated by the larger of the first one's `below` and the second one's `above`, not the sum; `case` (`"upper"`/`"smallcaps"`) transforms the rendered heading only — TOC and bookmarks keep the original |
 | `heading.h2-icon`, `heading.h3-icon` | `height` · `width` · `gutter`: 1.33em · 1.33em · 0.3em (h2), 1.5em · 1.5em · 0.3em (h3) | the keyword→icon grid on level-2 and level-3 headings (`icons:` and `icon-levels:` on `book()`). `height` is the icon size, `width` its column, `gutter` the gap to the heading. em is the heading size, so both defaults are 24pt. The icon is centred on the first line of the title and adds no height to the heading; keep `width` ≥ `height` for square icons |
 | `caption` | sans · 9pt · `below: 0.5em` | figure/table captions; `below` is the gap between "Figure N." and the caption body |
 | `table-head` | 10pt · regular | table row 0 |
@@ -273,7 +273,7 @@ Defaults shown are the Tufte look. `auto` = inherit. Paths are what you write in
 | role | default | applied to |
 |---|---|---|
 | `chapter-label` | sans · 10pt · normal · `case: "smallcaps"` | "Chapter 3" / "Appendix B" line above an opener title (the number is not cased) |
-| `section-number` | sans · 8pt · `luma(120)` | the "3.2" above a level-2 heading |
+| `section-number` | sans · 8pt · `luma(120)` · `gap: 0.3em` | the "3.2" above a level-2 heading, and above level-3 headings with `number-levels: (2, 3)` on `book()`; `gap` is the exact distance from the number to the title (em = the heading's size) |
 | `opener` | `drop: 2.5em` | space below a chapter title before the text starts |
 | `part-label` | serif · 16pt | "Part II" on a divider page |
 | `part-title` | serif · 24pt | the part's title |
