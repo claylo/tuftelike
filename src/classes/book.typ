@@ -60,6 +60,7 @@
   // Front pages carry no page numbering, so the blanks stay bare (see
   // runners.typ folio()).
   let recto() = if media == "print" { pagebreak(to: "odd", weak: true) }
+  let frontmatter-page = frontmatter-page.with(config: mc)
   if epigraphs != none {
     if media == "print" { frontmatter-page(paper, media, []) }
     frontmatter-page(paper, media, epigraph-page(theme, epigraphs))

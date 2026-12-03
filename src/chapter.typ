@@ -21,6 +21,16 @@
     let hit = icons.pairs().find(((k, _)) => k != "" and t.contains(k))
     if hit != none { hit.last() }
   }
+  // The icon column's cell. The icon is ic.height tall and centred on the
+  // first line of the title. It takes no vertical room of its own: it is
+  // placed inside a box exactly one line of capitals high, so an icon
+  // taller than the text overflows evenly above and below instead of
+  // pushing the next paragraph down. A heading with an icon is exactly as
+  // tall as the same heading without one. Call inside the heading, where
+  // the heading's own text size is in effect (em units and the measured
+  // line both follow it).
+  let icon-cell(ic, icon) = context box(width: ic.width, height: measure([X]).height,
+    place(left + horizon, box(height: ic.height, icon)))
   show heading.where(level: 1): it => block(width: 100% + note-ext)[
     #if it.numbering != none {
       let num = counter(heading).display(it.numbering)
@@ -50,9 +60,7 @@
       // right column, icon beside the title in the left. row-gutter is the
       // paragraph leading, which is the gap the plain layout above gets
       // from its linebreak, so number and title keep the vertical positions
-      // they have without an icon (measured: identical). The icon box is
-      // 1em tall, same as level 3, which makes the block a few points
-      // taller than the title line alone.
+      // they have without an icon (measured: identical).
       let ic = role(theme, "heading.h2-icon")
       let number = if it.numbering != none {
         ([], styled(theme, "section-number", counter(heading).display(it.numbering)))
@@ -60,7 +68,7 @@
       block(width: 100% + note-ext, context grid(
         columns: (ic.width, auto), column-gutter: ic.gutter, row-gutter: par.leading,
         ..number,
-        box(height: 1em, icon), cased(role(theme, "heading.h2"), it.body)))   // lint-ok: icon box is 1 text-line tall by definition
+        icon-cell(ic, icon), cased(role(theme, "heading.h2"), it.body)))
     }
   }
   // block wrapper: a show rule that returns bare inline content drops the
@@ -71,7 +79,7 @@
     if icon != none {
       let ic = role(theme, "heading.h3-icon")
       grid(columns: (ic.width, auto), gutter: ic.gutter,
-        box(height: 1em, icon), cased(role(theme, "heading.h3"), it.body))   // lint-ok: icon box is 1 text-line tall by definition
+        icon-cell(ic, icon), cased(role(theme, "heading.h3"), it.body))
     } else { cased(role(theme, "heading.h3"), it.body) }
   })
   doc

@@ -259,7 +259,8 @@ single wrap-around PDF: back panel, spine, front panel.
   stock: "lulu-standard-bw",
   background: rect(width: 100%, height: 100%, fill: rgb("1a3a5c")),
   front: (author: "A. Demo Author", title: "Margins of Error",
-    subtitle: "A Field Guide to Thinking in the Margins"),
+    subtitle: "A Field Guide to Thinking in the Margins",
+    release: "First Edition", publisher: "Example Press"),
   spine: (title: "Margins of Error", author: "A. Demo Author"),
   back: (blurb: [Back-cover copy goes here.]),
   barcode: (isbn: "978-1-0000-0000-9"),
@@ -267,6 +268,11 @@ single wrap-around PDF: back panel, spine, front panel.
 ```
 
 Build it: `just cover` → `out/cover.pdf`. Full example: `examples/cover/`.
+
+The front panel follows the title page: author at the top; title, subtitle,
+and release as a group in the middle; publisher at the foot. Every `front:`
+key is optional. `publisher` takes a string or the `(name: …)` dict that
+`book()` takes.
 
 **Spine width** is `page-count × stock` (mm/page):
 

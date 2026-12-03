@@ -257,7 +257,7 @@ Defaults shown are the Tufte look. `auto` = inherit. Paths are what you write in
 | `raw` | mono · 0.8em | inline and block code (`show raw`) |
 | `list` | `spacing: 1.2em`, `body-indent: 1em` | lists and enums (not a text role — spacing only) |
 | `heading.h1`…`h5` | serif · 20/18/16/14/12pt · regular · italic · `above: auto` · `below: auto` · `case: none` | heading text via show-set; `above`/`below` replace Typst's heading spacing only when set; `case` (`"upper"`/`"smallcaps"`) transforms the rendered heading only — TOC and bookmarks keep the original |
-| `heading.h2-icon`, `heading.h3-icon` | `width: 1.5em`, `gutter: 0.5em` | the keyword→icon grid on level-2 and level-3 headings: icon column width and the gap to the heading (`icons:` and `icon-levels:` on `book()`) |
+| `heading.h2-icon`, `heading.h3-icon` | `height` · `width` · `gutter`: 1.33em · 1.33em · 0.3em (h2), 1.5em · 1.5em · 0.3em (h3) | the keyword→icon grid on level-2 and level-3 headings (`icons:` and `icon-levels:` on `book()`). `height` is the icon size, `width` its column, `gutter` the gap to the heading. em is the heading size, so both defaults are 24pt. The icon is centred on the first line of the title and adds no height to the heading; keep `width` ≥ `height` for square icons |
 | `caption` | sans · 9pt · `below: 0.5em` | figure/table captions; `below` is the gap between "Figure N." and the caption body |
 | `table-head` | 10pt · regular | table row 0 |
 | `table-body` | 9pt · regular | table rows ≥ 1 |
@@ -285,10 +285,10 @@ Defaults shown are the Tufte look. `auto` = inherit. Paths are what you write in
 |---|---|---|
 | `title-page.author` | sans · 16pt · tracking 0.2em · upper | |
 | `title-page.title` | sans · 20pt · tracking 0.16em · upper | |
-| `title-page.subtitle` | serif · 15pt · italic | |
+| `title-page.subtitle` | serif · 15pt · italic · tracking 0.16em | |
 | `title-page.release` | sans · 12pt · tracking 0.16em · upper | "First Edition" |
 | `title-page.publisher` | sans · 14pt · tracking 0.16em · upper | bottom of page |
-| `title-page.gap-author-title` / `.gap-release` | 8em / 2em | |
+| `title-page.gap-author-title` / `.gap-subtitle` / `.gap-release` | 10.55em / 1.6em / 4.86em | exact distances between the author, title, subtitle, and release blocks (em = body size); calibrated to the prototype's first-print title page |
 | `copyright` | 9pt · `gap: 0.5em` · `publisher-gap: 1em` | copyright page text |
 | `dedication` | italic · `gap: 1.5em` · `attrib-gap: 0.2em` · `group-gap: 2em` | |
 | `toc.title` | 20pt · italic | "Contents" |
@@ -317,10 +317,11 @@ Defaults shown are the Tufte look. `auto` = inherit. Paths are what you write in
 | `cover.title` | 26pt · tracking 0.12em · upper |
 | `cover.subtitle` | serif · 14pt · italic |
 | `cover.release` | 10pt · tracking 0.16em · upper |
+| `cover.publisher` | 14pt · tracking 0.16em · upper |
 | `cover.spine` | 11pt · tracking 0.14em |
 | `cover.isbn` | mono · 7pt · black — the "ISBN …" line in the barcode zone |
 | `cover.stamp` | sans · 9pt · semibold · black — REVIEW COPY stamp |
-| `cover.subtitle-gap` | 0.5em |
+| `cover.subtitle-gap` / `.release-gap` | 0.5em / 2em |
 
 ### Letter — `classes/letter.typ`
 

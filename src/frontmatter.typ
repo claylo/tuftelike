@@ -8,22 +8,45 @@
   else { isbn.pairs().map(((fmt, num)) => "ISBN " + num + " (" + fmt + ")") }
 }
 
-// A front-matter page: narrow symmetric margins, no note column, no folio.
-#let frontmatter-page(paper, media, body) = {
-  page(margin: (left: 25.4mm, right: 25.4mm, top: 25.4mm, bottom: 19.05mm),
-       header: none, footer: none, body)
+// A front-matter page: no note column, no folio. With the class's
+// marginalia-config passed as `config:`, the text block runs from the
+// body's inner margin (binding gutter included) to the outer safety line,
+// so front matter starts on the same left edge as the body text and uses
+// the full width the note column would otherwise take. In print the two
+// sides mirror; on screen the inner margin is the left one, which keeps
+// the measure — and so every line break — the same in both.
+//
+// This is the prototype's print-proven block, give or take 2mm at the
+// outer edge. The earlier symmetric 25.4mm margins were 19pt narrower on
+// crown quarto, enough to wrap a title that had fit on one line.
+//
+// Without a config (bare fixtures) it falls back to those symmetric margins.
+#let frontmatter-page(paper, media, body, config: none) = {
+  let sides = if config == none { (left: 25.4mm, right: 25.4mm) }
+    else if media == "print" { (inside: config.inner.far, outside: config.outer.far) }
+    else { (left: config.inner.far, right: config.outer.far) }
+  page(margin: sides + (top: 25.4mm, bottom: 19.05mm), header: none, footer: none, body)
 }
 
+// Each element is its own block with no spacing of its own, so the three
+// gap keys in the title-page role ARE the distances between them. The
+// defaults are calibrated against the prototype's first-print title page
+// (line positions measured with mutool), not derived from its source: the
+// prototype's 8em and 2em picked up paragraph spacing and a baseline shift
+// on the way to the page.
 #let title-page(theme, title: none, subtitle: none, authors: (), release: none,
-                publisher: none) = align(left)[
-  #let tp = role(theme, "title-page")
-  #for a in authors [#styled(theme, "title-page.author", a) \ ]
-  #v(tp.gap-author-title)
-  #styled(theme, "title-page.title", title)
-  #if subtitle != none [ \ #styled(theme, "title-page.subtitle", subtitle) ]
-  #if release != none [ #v(tp.gap-release) #styled(theme, "title-page.release", release) ]
-  #if publisher != none [ #align(bottom + left, styled(theme, "title-page.publisher", publisher.at("name", default: publisher))) ]
-]
+                publisher: none) = align(left, {
+  let tp = role(theme, "title-page")
+  set block(spacing: 0pt)   // lint-ok: zero block spacing is structure; the gap keys carry the rhythm
+  block(authors.map(a => styled(theme, "title-page.author", a)).join(linebreak()))
+  v(tp.gap-author-title)
+  if title != none { block(styled(theme, "title-page.title", title)) }
+  if subtitle != none { v(tp.gap-subtitle); block(styled(theme, "title-page.subtitle", subtitle)) }
+  if release != none { v(tp.gap-release); block(styled(theme, "title-page.release", release)) }
+  if publisher != none {
+    align(bottom + left, styled(theme, "title-page.publisher", publisher.at("name", default: publisher)))
+  }
+})
 
 #let copyright-page(theme, copyright: (:), publisher: none) = align(bottom + left)[
   #let cr = role(theme, "copyright")

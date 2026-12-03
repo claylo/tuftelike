@@ -119,13 +119,21 @@
             [#spine.at("author", default: none) #h(1fr) #upper(spine.at("title", default: ""))]))
         ]))
     },
-    // FRONT (right panel)
+    // FRONT (right panel) — same arrangement as the title page: author at
+    // the top, title / subtitle / release as one group in the middle,
+    // publisher at the foot. front.publisher is a string, or the same
+    // (name: …) dict book() takes.
     block(width: 100%, height: 100%, inset: paper.bleed + paper.safety + 6mm)[
+      #let cv = role(theme, "cover")
       #styled(theme, "cover.author", front.at("author", default: ""))
       #v(1fr)
       #styled(theme, "cover.title", front.at("title", default: ""))
-      #if "subtitle" in front [ #v(role(theme, "cover").subtitle-gap) #styled(theme, "cover.subtitle", front.subtitle) ]
+      #if "subtitle" in front [ #v(cv.subtitle-gap) #styled(theme, "cover.subtitle", front.subtitle) ]
+      #if "release" in front [ #v(cv.release-gap) #styled(theme, "cover.release", front.release) ]
       #v(1fr)
-      #if "release" in front [ #styled(theme, "cover.release", front.release) ]
+      #if front.at("publisher", default: none) != none {
+        let p = front.publisher
+        styled(theme, "cover.publisher", if type(p) == dictionary { p.at("name", default: "") } else { p })
+      }
     ])
 }

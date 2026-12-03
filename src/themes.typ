@@ -60,9 +60,12 @@
     h3: r(font: "serif", size: 16pt, weight: "regular", style: "italic", above: auto, below: auto, case: none),
     h4: r(font: "serif", size: 14pt, weight: "regular", style: "italic", above: auto, below: auto, case: none),
     h5: r(font: "serif", size: 12pt, weight: "regular", style: "italic", above: auto, below: auto, case: none),
-    // chapter.typ keyword→icon grid: icon column width, gap to the heading
-    h2-icon: (width: 1.5em, gutter: 0.5em),
-    h3-icon: (width: 1.5em, gutter: 0.5em),
+    // chapter.typ keyword→icon grid: icon height, its column width, and the
+    // gap to the heading. em is the HEADING size, so both defaults come to
+    // 24pt — the prototype set its icons at their natural 24pt, 0.3em off
+    // the title. The icon is centred on the title line and adds no height.
+    h2-icon: (height: 1.33em, width: 1.33em, gutter: 0.3em),
+    h3-icon: (height: 1.5em, width: 1.5em, gutter: 0.3em),
   ),
   // ── chapter openers / part dividers (chapter.typ) ──
   chapter-label: r(font: "sans", size: 10pt, style: "normal", case: "smallcaps"),
@@ -85,10 +88,11 @@
   title-page: (
     author: r(font: "sans", size: 16pt, tracking: 0.2em, case: "upper"),
     title: r(font: "sans", size: 20pt, tracking: 0.16em, case: "upper"),
-    subtitle: r(font: "serif", size: 15pt, style: "italic"),
+    subtitle: r(font: "serif", size: 15pt, style: "italic", tracking: 0.16em),
     release: r(font: "sans", size: 12pt, tracking: 0.16em, case: "upper"),
     publisher: r(font: "sans", size: 14pt, tracking: 0.16em, case: "upper"),
-    gap-author-title: 8em, gap-release: 2em,
+    // exact distances between the blocks; calibrated to the first-print page
+    gap-author-title: 10.55em, gap-subtitle: 1.6em, gap-release: 4.86em,
   ),
   copyright: r(size: 9pt, gap: 0.5em, publisher-gap: 1em),
   dedication: r(style: "italic", gap: 1.5em, attrib-gap: 0.2em, group-gap: 2em),
@@ -116,10 +120,11 @@
     title: r(size: 26pt, tracking: 0.12em, case: "upper"),
     subtitle: r(font: "serif", size: 14pt, style: "italic"),
     release: r(size: 10pt, tracking: 0.16em, case: "upper"),
+    publisher: r(size: 14pt, tracking: 0.16em, case: "upper"),
     spine: r(size: 11pt, tracking: 0.14em),
     isbn: r(font: "mono", size: 7pt, fill: black),
     stamp: r(font: "sans", size: 9pt, weight: "semibold", fill: black),
-    subtitle-gap: 0.5em,
+    subtitle-gap: 0.5em, release-gap: 2em,
   ),
   // ── letter (classes/letter.typ) ──
   letter: (
