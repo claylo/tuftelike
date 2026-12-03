@@ -58,7 +58,12 @@
   // whole heading is heading.hN.above / .below, applied to this outer block
   // by base-style. sticky keeps the heading with the text that follows it.
   let tight(body) = block(above: 0pt, below: 0pt, body)   // lint-ok: zero spacing is structure; the gap key carries the rhythm
-  let section-heading(level, it, title-role, icon-role) = block(width: 100% + note-ext, sticky: true, {
+  // The block is the text column wide, as in the prototype: a long title
+  // wraps. Only chapter openers reach into the note column — they always
+  // sit on a recto, where that column is to the right. On a verso it is to
+  // the LEFT, so widening a block by note-ext there pushes it toward the
+  // spine and off the page.
+  let section-heading(level, it, title-role, icon-role) = block(width: 100%, sticky: true, {
     let number = if it.numbering != none and level in number-levels {
       styled(theme, "section-number", counter(heading).display(it.numbering))
     }

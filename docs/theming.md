@@ -96,7 +96,7 @@ Optional keys some roles carry:
 | `case` | `heading.h1`–`h5`, `chapter-label`, `newthought`, `toc.group`, `title-page.*`, `cover.*`, `backmatter-label` | `"upper"` \| `"smallcaps"` \| `none` — a text transform applied to the role's content |
 | `first-line-indent`, `hyphenate` | `body` (`hyphenate` also on `note`) | paragraph style (indent vs spaced) and hyphenation; see [§8](#8-recipes) "manual look" |
 | `inset` | `prompt`, `response` | block inset for the instructional dialogue tags |
-| named gaps | `copyright.gap`, `dedication.group-gap`, `toc.title-gap`, `letter.after-date`, … | plain lengths a role or group owns; listed per role in [§7](#7-role-reference) |
+| named gaps | `copyright.line-gap`, `dedication.group-gap`, `toc.title-gap`, `letter.after-date`, … | plain lengths a role or group owns; listed per role in [§7](#7-role-reference) |
 
 Why six keys on every role even when most are `auto`? So the theme is *complete*:
 you can look at any role and know exactly what it controls, and you can override any
@@ -264,8 +264,10 @@ Defaults shown are the Tufte look. `auto` = inherit. Paths are what you write in
 | `table-rule` | `top: 1pt`, `bottom: 0.3pt`, `hline: 0.7pt` | stroke weights (colour = `body.fill`) |
 | `newthought` | serif · tracking 0.05em · `case: "smallcaps"` · `above: 1em` | `newthought[…]` lead-ins |
 | `quote` | `inset-left: 1.5em`, `inset-right: 1em`, `attrib-gap: 0.3em` | block quotes / `tufte-quote` geometry |
-| `epigraph-attrib` | italic | the "— Author" line under an attributed quote |
-| `epigraph-gap` | 2em | between stacked epigraphs on the epigraph page |
+| `epigraph-style` | `"caps"` | the epigraph page: `"caps"` is the prototype's page after Beautiful Evidence (sans capitals, flush left from the top, attribution in the same face); `"quote"` sets indented serif blockquotes with right-aligned italic attributions, centred vertically |
+| `epigraph` | sans · 14pt · tracking 0.1em · upper · `leading: 0.8em` · `attrib-gap: 1.98em` · `gap: 4.78em` | the caps-style epigraph page; `attrib-gap` is quote → attribution, `gap` is attribution → next quote (exact distances, em = body size) |
+| `epigraph-attrib` | italic | the "— Author" line under an attributed quote (quote style, and blockquotes in the body) |
+| `epigraph-gap` | 2em | between stacked epigraphs in the quote style |
 | `watermark` | sans · 96pt · `luma(85)` | the DRAFT stamp when `draft: true` |
 
 ### Chapters and parts — `chapter.typ`
@@ -289,8 +291,13 @@ Defaults shown are the Tufte look. `auto` = inherit. Paths are what you write in
 | `title-page.release` | sans · 12pt · tracking 0.16em · upper | "First Edition" |
 | `title-page.publisher` | sans · 14pt · tracking 0.16em · upper | bottom of page |
 | `title-page.gap-author-title` / `.gap-subtitle` / `.gap-release` | 10.55em / 1.6em / 4.86em | exact distances between the author, title, subtitle, and release blocks (em = body size); calibrated to the prototype's first-print title page |
-| `copyright` | 9pt · `gap: 0.5em` · `publisher-gap: 1em` | copyright page text |
-| `dedication` | italic · `gap: 1.5em` · `attrib-gap: 0.2em` · `group-gap: 2em` | |
+| `copyright.base` | serif · 11pt | the copyright page's author note, copyright line, and ISBNs. The page sets at the foot, in the prototype's order: note, copyright line, ISBNs, publisher, disclaimer, release line |
+| `copyright.publisher` | small caps | "Published by …" (the `published-by` label) and the address |
+| `copyright.website` | small caps · tracking 0.06em | |
+| `copyright.disclaimer` | 10pt | |
+| `copyright.release` | 13pt · italic | the last line on the page |
+| `copyright.extra-gap` / `.line-gap` / `.disclaimer-gap` / `.release-gap` / `.foot` | 4.4em / 1.6em / 1.6em / 3.65em / 0.25em | exact distances: note → copyright line; between the copyright and publisher lines; → disclaimer; → release line; below the release line (em = 11pt base) |
+| `dedication` | 14pt · italic · `top: 6em` · `gap: 1.5em` · `attrib-gap: 0.2em` · `group-gap: 2em` | flush left, `top` below the top margin (em = body size) |
 | `toc.title` | 20pt · italic | "Contents" |
 | `toc.group` | serif · semibold · tracking 0.16em · upper · `above: 1.3em` | PART / APPENDICES headers |
 | `toc.l1` | serif · `size: auto` · italic · `above: 1.1em` | chapter rows (size follows body) |

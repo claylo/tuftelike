@@ -10,7 +10,7 @@
 // still overrides this chain for appendix numbering.
 // media: auto reads the build target (current-media()); pass explicitly
 // only outside a class.
-#let begin-chapters(doc, media: auto) = {
+#let begin-chapters(doc, media: auto, page-numbers: auto) = {
   // print: force a recto BEFORE the marker + page-counter reset, so
   // displayed page 1 lands on a physical odd page — keeping displayed
   // parity aligned with the physical recto/verso geometry forever after
@@ -19,7 +19,18 @@
   [#metadata(none) <chapters-begin-here>]
   counter(heading).update(0)
   set heading(numbering: "1.1.1")
-  counter(page).update(1)
+  // page-numbers: "continuous" counts every leaf from the first, front
+  // matter included, so chapter 1 opens on whatever page it falls on (the
+  // prototype, after Beautiful Evidence); "restart" makes chapter 1 page 1.
+  // auto reads the class's setting.
+  context {
+    let s = state("tuftelike").get()
+    let mode = if page-numbers != auto { page-numbers }
+      else if s == none { "continuous" } else { s.at("page-numbers", default: "continuous") }
+    assert(mode in ("continuous", "restart"),
+      message: "page-numbers must be \"continuous\" or \"restart\", got " + repr(mode))
+    if mode == "restart" { counter(page).update(1) }
+  }
   doc
 }
 

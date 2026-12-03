@@ -234,11 +234,21 @@ break with markers, and `folio()` reads them. Use `chapter-break` rather than a
 bare `pagebreak(to: "odd")` if you force a recto yourself, or the blank it
 leaves will carry a running head.
 
+### Page numbers
+
+`page-numbers:` on `book()` picks how pages are counted:
+
+- `"continuous"` (the default) counts every leaf from the first, front matter
+  included, so chapter 1 opens on whatever page it falls on. This is the
+  prototype's scheme, after Tufte's *Beautiful Evidence*.
+- `"restart"` makes chapter 1 page 1.
+
 Sections you render yourself before chapter 1 (an introduction or preface with
-margin notes, say) get folios only if their pages have a numbering:
+margin notes, say) get folios only if their pages have a numbering. Use
+arabic with continuous numbering, roman with restart:
 
 ```typ
-#show: book.with(/* … */)
+#show: book.with(page-numbers: "restart", /* … */)
 
 #set page(numbering: "i", footer: none)
 #chapter-break("odd")
@@ -250,6 +260,23 @@ margin notes, say) get folios only if their pages have a numbering:
 
 The folio prints in that numbering, and the contents page lists those sections
 the same way.
+
+## Front matter
+
+`book()` sets the front pages in the prototype's order and style, which follow
+*Beautiful Evidence*:
+
+- **Epigraphs** (`epigraphs:`) in sans capitals, flush left from the top of the
+  page. `theme: (epigraph-style: "quote")` switches to indented serif
+  blockquotes centred on the page.
+- **Title page**, then the **copyright page** on its back, set at the foot:
+  `copyright.extra` (a note from the author), the copyright line, ISBNs, the
+  publisher's name, address, and website in small caps, `copyright.disclaimer`,
+  and `copyright.release-line` in italic as the last line.
+- **Contents**, then the **dedication**, flush left near the top of its page.
+
+Every gap on these pages is a theme key; see
+[`docs/theming.md`](docs/theming.md).
 
 ## Cover
 

@@ -1,6 +1,7 @@
 #import "typography.typ": tufte-quote
 #import "utils.typ": plain-text
 #import "themes.typ": role, role-args, styled
+#import "labels.typ": default-labels
 
 #let isbn-lines(isbn) = {
   if isbn == none { () }
@@ -48,55 +49,99 @@
   }
 })
 
-#let copyright-page(theme, copyright: (:), publisher: none) = align(bottom + left)[
-  #let cr = role(theme, "copyright")
-  #set text(..role-args(theme, "copyright"))
-  #if "holders" in copyright [Copyright © #copyright.at("year", default: "") #copyright.holders \ ]
-  #for line in isbn-lines(copyright.at("isbn", default: none)) [#line \ ]
-  #if "release-line" in copyright [#copyright.release-line \ ]
-  #if "disclaimer" in copyright [#v(cr.gap) #copyright.disclaimer \ ]
-  #if "extra" in copyright [#v(cr.gap) #copyright.extra \ ]
-  #if publisher != none [
-    #v(cr.publisher-gap)
-    #smallcaps(publisher.at("name", default: "")) \
-    #publisher.at("address", default: "") \
-    #publisher.at("website_url", default: "")
-  ]
-]
+// One block with no spacing of its own. The pages below put explicit gaps
+// between these, so every gap key in their roles is an exact distance.
+#let tight(body) = block(above: 0pt, below: 0pt, body)   // lint-ok: zero spacing is structure; the gap keys carry the rhythm
 
+// Copyright page, set at the foot of the page in the prototype's order,
+// which follows Tufte's Beautiful Evidence: the author's note, the
+// copyright line, ISBNs, the publisher's name / address / website in small
+// caps, the disclaimer a size smaller, and the release line in italic at
+// the very bottom. Every piece is optional; gaps are calibrated to the
+// prototype's first-print page.
+#let copyright-page(theme, copyright: (:), publisher: none, labels: default-labels) = align(bottom + left, {
+  let cr = role(theme, "copyright")
+  set text(..role-args(theme, "copyright.base"))
+  let items = ()   // (kind, content), top to bottom
+  if "extra" in copyright { items.push(("extra", copyright.extra)) }
+  if "holders" in copyright {
+    items.push(("line", [Copyright © #copyright.at("year", default: "") #copyright.holders]))
+  }
+  for line in isbn-lines(copyright.at("isbn", default: none)) { items.push(("line", line)) }
+  if publisher != none {
+    let p = if type(publisher) == dictionary { publisher } else { (name: publisher) }
+    if p.at("name", default: none) != none {
+      items.push(("line", styled(theme, "copyright.publisher", [#labels.published-by #p.name])))
+    }
+    if p.at("address", default: none) != none {
+      items.push(("line", styled(theme, "copyright.publisher", p.address)))
+    }
+    if p.at("website_url", default: none) != none {
+      items.push(("line", styled(theme, "copyright.website", p.website_url)))
+    }
+  }
+  if "disclaimer" in copyright {
+    items.push(("disclaimer", styled(theme, "copyright.disclaimer", copyright.disclaimer)))
+  }
+  if "release-line" in copyright {
+    items.push(("release", styled(theme, "copyright.release", copyright.release-line)))
+  }
+  let gap-before(prev, kind) = if kind == "release" { cr.release-gap }
+    else if kind == "disclaimer" { cr.disclaimer-gap }
+    else if prev == "extra" { cr.extra-gap }
+    else { cr.line-gap }
+  for (i, (kind, body)) in items.enumerate() {
+    if i > 0 { v(gap-before(items.at(i - 1).first(), kind)) }
+    tight(body)
+  }
+  v(cr.foot)
+})
+
+// Dedication: flush left, a fixed drop from the top of the page, as in the
+// prototype and Beautiful Evidence.
 // Polymorphic: string | array | dict(author -> dedication)
-// NOTE: the if/else-if/else selection is wrapped in an explicit #{ } code
-// block. Typst's markup-mode `#if […] else if […] else […]` chain only
-// chains correctly when written on ONE line; a bare newline before `else`
-// (no blank line — normal multi-line formatting) makes the parser treat
-// `else` as literal text instead of continuing the chain, silently running
-// only the `if` branch and printing the rest as words. Wrapping in `#{ }`
-// forces code-mode parsing, where multi-line if/else-if/else chains are
-// unaffected by newlines. Verified with an isolated repro before landing
-// this fix — see Task 8 report for the reproduction.
-#let dedication-page(theme, dedication) = align(center + horizon)[
-  #let dd = role(theme, "dedication")
-  #set text(..role-args(theme, "dedication"))
-  #{
-    if type(dedication) == str { dedication }
-    else if type(dedication) == array { dedication.join(v(dd.gap)) }
-    else { dedication.pairs().map(((who, what)) => [#what #v(dd.attrib-gap) #text(style: "normal", smallcaps(who))]).join(v(dd.group-gap)) }
+#let dedication-page(theme, dedication) = align(top + left, {
+  let dd = role(theme, "dedication")
+  v(dd.top)
+  set text(..role-args(theme, "dedication"))
+  if type(dedication) == str { dedication }
+  else if type(dedication) == array { dedication.join(v(dd.gap)) }
+  else {
+    dedication.pairs().map(((who, what)) => [#what #v(dd.attrib-gap) #text(style: "normal", smallcaps(who))]).join(v(dd.group-gap))
   }
-]
+})
 
+// Epigraph page. theme.epigraph-style picks the look:
+//   "caps"   (default) the prototype's page, after Beautiful Evidence: sans
+//            capitals, flush left from the top of the page, each
+//            attribution in the same face a short gap below its quote
+//   "quote"  indented serif blockquotes with a right-aligned italic
+//            attribution, the group centred vertically
 // Polymorphic: string | (quote, author) | array | dict(author -> quote)
-// Same markup-mode if/else-chain hazard as dedication-page above — wrapped
-// in #{ } for the same reason.
-#let epigraph-page(theme, epigraphs) = align(left + horizon)[
-  #let one(q, a) = [#tufte-quote(q, attribution: a, theme: theme) #v(theme.epigraph-gap)]
-  #{
-    if type(epigraphs) == str { one(epigraphs, none) }
+#let epigraph-page(theme, epigraphs) = {
+  let style = theme.at("epigraph-style", default: "caps")
+  assert(style in ("caps", "quote"),
+    message: "theme.epigraph-style must be \"caps\" or \"quote\", got " + repr(style))
+  let pairs = if type(epigraphs) == str { ((epigraphs, none),) }
     else if type(epigraphs) == array and epigraphs.len() == 2 and type(epigraphs.first()) == str {
-      one(epigraphs.first(), epigraphs.last())
-    } else if type(epigraphs) == array { epigraphs.map(e => one(e, none)).join() }
-    else { epigraphs.pairs().map(((a, q)) => one(q, a)).join() }
+      ((epigraphs.first(), epigraphs.last()),)
+    } else if type(epigraphs) == array { epigraphs.map(e => (e, none)) }
+    else { epigraphs.pairs().map(((a, q)) => (q, a)) }
+  if style == "quote" {
+    align(left + horizon, pairs.map(((q, a)) =>
+      [#tufte-quote(q, attribution: a, theme: theme) #v(theme.epigraph-gap)]).join())
+  } else {
+    let ep = role(theme, "epigraph")
+    align(top + left, {
+      set par(leading: ep.leading)
+      for (i, (q, a)) in pairs.enumerate() {
+        if i > 0 { v(ep.gap) }
+        tight(styled(theme, "epigraph", q))
+        if a != none { v(ep.attrib-gap); tight(styled(theme, "epigraph", a)) }
+      }
+    })
   }
-]
+}
 
 // TOC ported from the prototype book's print-proven contents treatment.
 // parts: ((title: "…", first-chapter: 1), …) drives the part dividers —

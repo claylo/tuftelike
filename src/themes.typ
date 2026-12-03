@@ -87,6 +87,12 @@
   // ── notes / quotes / lead-ins ──
   newthought: r(font: "serif", tracking: 0.05em, case: "smallcaps", above: 1em),
   quote: (inset-left: 1.5em, inset-right: 1em, attrib-gap: 0.3em),
+  // epigraph page (frontmatter.typ): "caps" is the prototype's page, after
+  // Beautiful Evidence; "quote" sets serif blockquotes centred on the page
+  epigraph-style: "caps",
+  // caps style: gaps are exact distances, em = body size
+  epigraph: r(font: "sans", size: 14pt, tracking: 0.1em, case: "upper", leading: 0.8em, attrib-gap: 1.98em, gap: 4.78em),
+  // quote style, and attributed blockquotes anywhere
   epigraph-attrib: r(style: "italic"),
   epigraph-gap: 2em,
   // ── front matter (frontmatter.typ) ──
@@ -99,8 +105,18 @@
     // exact distances between the blocks; calibrated to the first-print page
     gap-author-title: 10.55em, gap-subtitle: 1.6em, gap-release: 4.86em,
   ),
-  copyright: r(size: 9pt, gap: 0.5em, publisher-gap: 1em),
-  dedication: r(style: "italic", gap: 1.5em, attrib-gap: 0.2em, group-gap: 2em),
+  // copyright page: set at the foot of the page in the prototype's order;
+  // gaps are exact distances between the pieces, em = the base size
+  copyright: (
+    base: r(font: "serif", size: 11pt),       // author's note, copyright line, ISBNs
+    publisher: r(case: "smallcaps"),          // "Published by …" and the address
+    website: r(case: "smallcaps", tracking: 0.06em),
+    disclaimer: r(size: 10pt),
+    release: r(size: 13pt, style: "italic"),  // last line on the page
+    extra-gap: 4.4em, line-gap: 1.6em, disclaimer-gap: 1.6em, release-gap: 3.65em, foot: 0.25em,
+  ),
+  // dedication: flush left, `top` below the top margin (em = body size)
+  dedication: r(size: 14pt, style: "italic", top: 6em, gap: 1.5em, attrib-gap: 0.2em, group-gap: 2em),
   toc: (
     title: r(size: 20pt, style: "italic"),
     group: r(font: "serif", weight: "semibold", tracking: 0.16em, case: "upper", above: 1.3em),

@@ -18,6 +18,7 @@
   parts: (), alt-runners: (:),
   icons: (:), icon-levels: (3,),   // keyword→icon map, and the heading levels (2, 3) that use it
   number-levels: (2,),             // heading levels (2, 3) that print their section number
+  page-numbers: "continuous",      // or "restart": chapter 1 opens as page 1 (see begin-chapters)
   theme: (:), presets: (:), theme-preset: auto, labels: (:), bib: none, bib-visible: true,
   footnotes-as-sidenotes: auto,   // auto: sidenotes unless the paper has no note column
   doc,
@@ -52,7 +53,8 @@
   show: d => if fas { footnote-transform(theme, d) } else { d }
   // helpers read this via current-theme()/current-labels()/current-target() — never thread it
   state("tuftelike").update((media: media, paper: paper, theme: theme,
-    labels: labels, parts: parts, target: tg.name, binding: tg.binding))
+    labels: labels, parts: parts, target: tg.name, binding: tg.binding,
+    page-numbers: page-numbers))
 
   // front matter sequence (print-proven order). In print the title,
   // contents, and dedication each open on a recto, with the copyright page
@@ -72,7 +74,7 @@
   // skip the copyright page entirely when there is nothing to put on it
   // (a minimal book(title: …) render otherwise shows a blank page)
   if copyright != (:) or publisher != none {
-    frontmatter-page(paper, media, copyright-page(theme, copyright: copyright, publisher: publisher))
+    frontmatter-page(paper, media, copyright-page(theme, copyright: copyright, publisher: publisher, labels: labels))
   }
   recto()
   frontmatter-page(paper, media, toc(theme, labels, parts: parts))
