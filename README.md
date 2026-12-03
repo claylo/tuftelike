@@ -223,6 +223,12 @@ running head or folio when it is one of those blanks, a chapter opener, a part
 divider, or a display page before chapter 1. Every other page gets one,
 including the last page of a chapter that faces the next opener.
 
+A left-hand page names the chapter. A right-hand page names the section: the
+last level-2 heading that starts on or before that page, so a section opening
+half-way down names the page it opens on. Until a chapter reaches its first
+section, its right-hand pages name the chapter. `alt-runners` on `book()` maps
+a long heading to a shorter running head.
+
 Blank pages are detected, not guessed: `chapter-break("odd")` brackets its page
 break with markers, and `folio()` reads them. Use `chapter-break` rather than a
 bare `pagebreak(to: "odd")` if you force a recto yourself, or the blank it

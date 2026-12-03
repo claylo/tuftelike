@@ -10,7 +10,7 @@
 #import "markdown.typ": md
 #import "frontmatter.typ": isbn-lines, frontmatter-page, title-page, copyright-page, dedication-page, epigraph-page, toc
 #import "chapter.typ": chapter-heading-rules, part-divider
-#import "runners.typ": folio
+#import "runners.typ": folio, runner-title
 #import "breaks.typ": chapter-break, recto-break, is-filler-page
 #import "mainmatter.typ": begin-chapters, chapters, appendices
 #import "backmatter.typ": about-author, colophon, references, book-index
