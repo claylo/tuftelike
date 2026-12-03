@@ -424,6 +424,25 @@ workshop- or course-style books:
 <response>Main sentence: …</response>
 ```
 
+### Heading icons
+
+`icons:` on `book()` maps a keyword to an image. A heading whose text
+contains a keyword gets that image in a column to its left; the first
+matching keyword wins.
+
+```typ
+#show: book.with(
+  // …
+  icons: ("Quick Try": image("icons/flask.svg"), "Checkpoint": image("icons/info.svg")),
+  icon-levels: (2, 3),
+)
+```
+
+`icon-levels` picks the heading levels that take part. The default is `(3,)`:
+subsections only. Add `2` to put icons on numbered sections too, where the
+icon sits beside the title and the section number stays above it. The column
+width and gap are the `heading.h2-icon` and `heading.h3-icon` theme roles.
+
 ## Cookbook: 6×9 print checklist
 
 1. **Set `page-count-range`** on `book()` to match your actual final page

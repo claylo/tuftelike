@@ -60,7 +60,9 @@
     h3: r(font: "serif", size: 16pt, weight: "regular", style: "italic", above: auto, below: auto, case: none),
     h4: r(font: "serif", size: 14pt, weight: "regular", style: "italic", above: auto, below: auto, case: none),
     h5: r(font: "serif", size: 12pt, weight: "regular", style: "italic", above: auto, below: auto, case: none),
-    h3-icon: (width: 1.5em, gutter: 0.5em),   // chapter.typ keyword→icon grid
+    // chapter.typ keyword→icon grid: icon column width, gap to the heading
+    h2-icon: (width: 1.5em, gutter: 0.5em),
+    h3-icon: (width: 1.5em, gutter: 0.5em),
   ),
   // ── chapter openers / part dividers (chapter.typ) ──
   chapter-label: r(font: "sans", size: 10pt, style: "normal", case: "smallcaps"),

@@ -1,6 +1,9 @@
 // Chapter/Appendix opener + H2/H3 treatments + part divider page.
 // icons: dict mapping keyword -> image content, e.g. ("Quick Try": image(...)).
-// A level-3 heading whose text starts with (or contains) a key gets its icon.
+// A heading whose text contains a key gets that icon in a column to its
+// left; the first matching key wins. icon-levels says which heading levels
+// take part: (3,) by default, (2, 3) to include sections, (2,) for
+// sections only.
 //
 // Typst imports are file-scoped, not block-scoped — keep them here, never
 // inside a show-rule closure.
@@ -8,7 +11,16 @@
 #import "themes.typ": role, role-args, styled, cased, with-theme
 #import "labels.typ": current-labels
 
-#let chapter-heading-rules(theme, labels, note-ext, icons: (:), doc) = {
+#let chapter-heading-rules(theme, labels, note-ext, icons: (:), icon-levels: (3,), doc) = {
+  assert(icon-levels.all(l => l in (2, 3)),
+    message: "icon-levels: only heading levels 2 and 3 take icons, got " + repr(icon-levels))
+  let icon-for(level, body) = {
+    if level not in icon-levels { return none }
+    let t = plain-text(body)
+    // skip empty keys: "".contains matches every heading
+    let hit = icons.pairs().find(((k, _)) => k != "" and t.contains(k))
+    if hit != none { hit.last() }
+  }
   show heading.where(level: 1): it => block(width: 100% + note-ext)[
     #if it.numbering != none {
       let num = counter(heading).display(it.numbering)
@@ -22,24 +34,44 @@
     #styled(theme, "heading.h1", it.body)
     #v(role(theme, "opener").drop)
   ]
-  show heading.where(level: 2): it => block(width: 100% + note-ext)[
-    #if it.numbering != none {
-      styled(theme, "section-number", counter(heading).display(it.numbering))
-      linebreak()
+  show heading.where(level: 2): it => {
+    let icon = icon-for(2, it.body)
+    if icon == none {
+      block(width: 100% + note-ext)[
+        #if it.numbering != none {
+          styled(theme, "section-number", counter(heading).display(it.numbering))
+          linebreak()
+        }
+        #cased(role(theme, "heading.h2"), it.body)
+      ]
+    } else {
+      // Two rows so the icon lines up with the FIRST line of the title,
+      // however long the title runs: section number over the title in the
+      // right column, icon beside the title in the left. row-gutter is the
+      // paragraph leading, which is the gap the plain layout above gets
+      // from its linebreak, so number and title keep the vertical positions
+      // they have without an icon (measured: identical). The icon box is
+      // 1em tall, same as level 3, which makes the block a few points
+      // taller than the title line alone.
+      let ic = role(theme, "heading.h2-icon")
+      let number = if it.numbering != none {
+        ([], styled(theme, "section-number", counter(heading).display(it.numbering)))
+      } else { () }
+      block(width: 100% + note-ext, context grid(
+        columns: (ic.width, auto), column-gutter: ic.gutter, row-gutter: par.leading,
+        ..number,
+        box(height: 1em, icon), cased(role(theme, "heading.h2"), it.body)))   // lint-ok: icon box is 1 text-line tall by definition
     }
-    #cased(role(theme, "heading.h2"), it.body)
-  ]
+  }
   // block wrapper: a show rule that returns bare inline content drops the
   // heading's own block, and the heading runs into the next paragraph
   // (fixed 2026-08-17 — it had been doing that in every book-class h3)
   show heading.where(level: 3): it => block(width: 100% + note-ext, {
-    let t = plain-text(it.body)
-    // skip empty keys: "".starts-with matches every heading
-    let hit = icons.pairs().find(((k, _)) => k != "" and (t.starts-with(k) or t.contains(k)))
-    if hit != none {
+    let icon = icon-for(3, it.body)
+    if icon != none {
       let ic = role(theme, "heading.h3-icon")
       grid(columns: (ic.width, auto), gutter: ic.gutter,
-        box(height: 1em, hit.last()), cased(role(theme, "heading.h3"), it.body))   // lint-ok: icon box is 1 text-line tall by definition
+        box(height: 1em, icon), cased(role(theme, "heading.h3"), it.body))   // lint-ok: icon box is 1 text-line tall by definition
     } else { cased(role(theme, "heading.h3"), it.body) }
   })
   doc

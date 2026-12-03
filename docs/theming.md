@@ -257,7 +257,7 @@ Defaults shown are the Tufte look. `auto` = inherit. Paths are what you write in
 | `raw` | mono · 0.8em | inline and block code (`show raw`) |
 | `list` | `spacing: 1.2em`, `body-indent: 1em` | lists and enums (not a text role — spacing only) |
 | `heading.h1`…`h5` | serif · 20/18/16/14/12pt · regular · italic · `above: auto` · `below: auto` · `case: none` | heading text via show-set; `above`/`below` replace Typst's heading spacing only when set; `case` (`"upper"`/`"smallcaps"`) transforms the rendered heading only — TOC and bookmarks keep the original |
-| `heading.h3-icon` | `width: 1.5em`, `gutter: 0.5em` | the keyword→icon grid on level-3 headings (`icons:` on `book()`) |
+| `heading.h2-icon`, `heading.h3-icon` | `width: 1.5em`, `gutter: 0.5em` | the keyword→icon grid on level-2 and level-3 headings: icon column width and the gap to the heading (`icons:` and `icon-levels:` on `book()`) |
 | `caption` | sans · 9pt · `below: 0.5em` | figure/table captions; `below` is the gap between "Figure N." and the caption body |
 | `table-head` | 10pt · regular | table row 0 |
 | `table-body` | 9pt · regular | table rows ≥ 1 |
